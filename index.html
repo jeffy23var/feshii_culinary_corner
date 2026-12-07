@@ -46,7 +46,7 @@ h2{font-size:clamp(30px,4.4vw,46px)}
 .notice b{color:var(--red)}
 </style>
 <div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
-<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Delivery across Durg–Bhilai</p>
+<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Home delivery ₹100</p>
 
 <style>
 header{position:sticky;top:0;z-index:30;padding:10px 0}
@@ -227,7 +227,8 @@ footer nav{justify-content:center;display:flex;margin-top:10px}
 .item img{width:64px;height:64px;border-radius:12px;object-fit:cover}
 .item b{display:block;font-size:15px}.item small{color:var(--soft)}
 .item .qty button{width:34px;height:36px}
-.total{display:flex;justify-content:space-between;font:700 22px Fredoka;margin:14px 0}
+.total{display:flex;justify-content:space-between;font:700 22px Fredoka;margin:8px 0 14px}
+.row2{display:flex;justify-content:space-between;color:var(--soft);font-weight:700;margin-top:6px}
 .drawer .btn{width:100%;margin-top:8px}
 .empty{color:var(--soft);text-align:center;padding:40px 10px}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(460px,92vw);z-index:70;border-radius:28px;padding:26px;opacity:0;pointer-events:none;transition:.2s;background:rgba(255,255,255,.96)}
@@ -243,8 +244,9 @@ footer nav{justify-content:center;display:flex;margin-top:10px}
   <div class="top"><h3 style="font-size:26px">Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">✕</button></div>
   <div class="items" id="items"></div>
   <div id="foot">
+    <div class="row2"><span>Cakes</span><span id="sub">₹0</span></div>
+    <div class="row2"><span>Home delivery</span><span>₹100</span></div>
     <div class="total"><span>Total</span><span id="total">₹0</span></div>
-    <p class="sample" style="margin:0">Delivery charge, if any, is shown on the checkout page.</p>
     <button class="btn btn-red" id="checkout">Checkout securely</button>
     <a class="btn btn-glass" id="waCart" href="#">Or send this order on WhatsApp</a>
   </div>
@@ -266,6 +268,7 @@ const SHOP = {
   }
 };
 const WA = "919752490044";
+const DELIVERY = 100;
 
 const P = [
   {id:"rum", name:"Feshii Plum Cake with Rum", mrp:925, price:850, imgs:4, alt:"plum cake with rum",
@@ -301,7 +304,7 @@ $("#grid").innerHTML=P.map(p=>`
   <p class="d">${esc(p.d)}</p>
   <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em></div>
   <div class="buy"><div class="qty"><button data-q="-1" aria-label="Less">−</button><output>1</output><button data-q="1" aria-label="More">+</button></div><button class="btn btn-red add">Add to cart</button></div>
-  <p class="note">${esc(p.note)}</p>
+  <p class="note">${esc(p.note)} Home delivery ₹100.</p>
 </article>`).join("");
 
 document.querySelectorAll(".card").forEach(c=>{
@@ -321,7 +324,7 @@ const byId=id=>P.find(p=>p.id===id);
 const toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
 function add(id,q){cart[id]=(cart[id]||0)+q;save();render();toast(`${byId(id).name} added`)}
 function waText(){const lines=Object.entries(cart).map(([id,q])=>`• ${byId(id).name} × ${q} = ${inr(byId(id).price*q)}`);
-  const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nTotal: ${inr(sum())}\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
+  const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nCakes: ${inr(sum())}\nDelivery: ${inr(DELIVERY)}\nTotal: ${inr(sum()+DELIVERY)}\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
   return `https://wa.me/${WA}?text=${encodeURIComponent(t)}`}
 const sum=()=>Object.entries(cart).reduce((s,[id,q])=>s+byId(id).price*q,0);
 function render(){
@@ -329,7 +332,7 @@ function render(){
   $("#count").textContent=e.reduce((s,[,q])=>s+q,0);
   $("#items").innerHTML=e.length?e.map(([id,q])=>{const p=byId(id);return`<div class="item"><img src="images/products/${id}-1.jpg" alt=""><div><b>${esc(p.name)}</b><small>${inr(p.price)} each</small></div><div class="qty"><button data-id="${id}" data-d="-1" aria-label="Less">−</button><output>${q}</output><button data-id="${id}" data-d="1" aria-label="More">+</button></div></div>`}).join(""):`<p class="empty">Your cart is empty.<br>Pick a Christmas cake to begin.</p>`;
   $("#foot").style.display=e.length?"":"none";
-  $("#total").textContent=inr(sum());
+  $("#sub").textContent=inr(sum());$("#total").textContent=inr(sum()+DELIVERY);
   document.querySelectorAll("#waHero,#waVisit,#waCart,#waModal").forEach(a=>a.href=waText());
 }
 $("#items").onclick=ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;cart[b.dataset.id]=Math.max(0,cart[b.dataset.id]+ +b.dataset.d);if(!cart[b.dataset.id])delete cart[b.dataset.id];save();render()};
