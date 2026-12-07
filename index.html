@@ -46,7 +46,7 @@ h2{font-size:clamp(30px,4.4vw,46px)}
 .notice b{color:var(--red)}
 </style>
 <div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
-<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Home delivery ₹100</p>
+<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Delivery charges extra (₹100)</p>
 
 <style>
 header{position:sticky;top:0;z-index:30;padding:10px 0}
@@ -133,6 +133,7 @@ nav a:hover{background:rgba(255,255,255,.8)}
 .price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 4px 14px}
 .price b{font:700 28px Fredoka;color:var(--ink);white-space:nowrap}
 .price s{color:var(--soft);white-space:nowrap}
+.price .dx{flex-basis:100%;font-size:13px;color:var(--soft);font-weight:700}
 .price em{font-style:normal;font-weight:800;font-size:13px;color:var(--green);background:#dff6ea;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .buy{display:grid;grid-template-columns:auto 1fr;gap:10px}
 .qty{display:flex;align-items:center;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid #fff}
@@ -245,7 +246,7 @@ footer nav{justify-content:center;display:flex;margin-top:10px}
   <div class="items" id="items"></div>
   <div id="foot">
     <div class="row2"><span>Cakes</span><span id="sub">₹0</span></div>
-    <div class="row2"><span>Home delivery</span><span>₹100</span></div>
+    <div class="row2"><span>Delivery charges (extra)</span><span>₹100</span></div>
     <div class="total"><span>Total</span><span id="total">₹0</span></div>
     <button class="btn btn-red" id="checkout">Checkout securely</button>
     <a class="btn btn-glass" id="waCart" href="#">Or send this order on WhatsApp</a>
@@ -302,9 +303,9 @@ $("#grid").innerHTML=P.map(p=>`
   <div class="dots">${Array.from({length:p.imgs},(_,i)=>`<span class="${i?"":"on"}"></span>`).join("")}</div>
   <h3>${esc(p.name)}</h3>
   <p class="d">${esc(p.d)}</p>
-  <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em></div>
+  <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ ₹100 delivery</small></div>
   <div class="buy"><div class="qty"><button data-q="-1" aria-label="Less">−</button><output>1</output><button data-q="1" aria-label="More">+</button></div><button class="btn btn-red add">Add to cart</button></div>
-  <p class="note">${esc(p.note)} Home delivery ₹100.</p>
+  <p class="note">${esc(p.note)} Delivery charges extra (₹100).</p>
 </article>`).join("");
 
 document.querySelectorAll(".card").forEach(c=>{
