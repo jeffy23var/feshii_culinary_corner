@@ -1,37 +1,43 @@
-# Feshii Culinary Corner — Website
+# Feshii Culinary Corner — Christmas website
 
-Homemade cakes, cookies & chocolates · Risali, Durg, Chhattisgarh
-Orders are sent on WhatsApp to **+91 97524 90044**.
+Homemade Christmas plum cakes from Risali, Durg. Live at https://feshiibakes.com (hosted on Netlify, deployed from the `main` branch of this repo).
 
-This is a plain HTML/CSS/JavaScript website, so there's nothing to install or build.
-
-## Put it online free with GitHub Pages
-
-1. Sign in at github.com and click **New repository**. Name it e.g. `feshii-cakes`, set it to **Public**, and click **Create**.
-2. On the new repo page click **uploading an existing file**.
-3. Drag in **everything inside this folder** (`index.html`, `css`, `js`, `images`, `README.md`), then click **Commit changes**.
-   `index.html` must sit at the top level of the repo, not inside another folder.
-4. Go to **Settings → Pages**. Under *Branch*, choose `main` and `/ (root)`, then click **Save**.
-5. After a minute or two your site is live at `https://YOUR-USERNAME.github.io/feshii-cakes/`.
-
-## Editing the menu, prices or contact details
-
-Everything lives at the top of **`js/shop.js`**:
-
-- **Shop details**: the `SHOP` block (name, WhatsApp number, address).
-- **Products**: the `PRODUCTS` list. Each item has a name, category, photo, sizes and description.
-- **Prices**: these show "Price on WhatsApp" by default. To show prices, replace `price: null` with, for example:
-  ```js
-  price: { "½ kg": 450, "1 kg": 850, "1½ kg": 1250, "2 kg": 1650 },
-  ```
-  The size names must match the item's sizes exactly. Once prices are set, the basket shows a total and the WhatsApp message includes it.
-- **Badges**: add `badge: "New"` (or any short word) to any item.
-- **New photos**: put the photo in `images/` and set `img: "your-photo.jpg"`.
-
-You can edit `js/shop.js` directly on GitHub: open the file, click the ✏️ pencil, make your change, then **Commit changes**. The site updates within a minute or two.
+The site is plain HTML, CSS and JavaScript in one file (`index.html`). There's nothing to install or build.
 
 ## How ordering works
 
-Customers add items to a basket, then fill in their name, the date they need it, and pickup or home delivery.
-Tapping **Send order on WhatsApp** opens WhatsApp with the full order typed out, ready to send to you.
-There's no payment or database, so nothing to maintain.
+1. The customer adds cakes to the cart on feshiibakes.com.
+2. **Checkout securely** sends the cart to the Shopify checkout using a cart permalink (`https://STORE/cart/VARIANT:QTY,VARIANT:QTY`).
+3. The customer enters phone, name and address and pays on Shopify (UPI, cards, net banking, optional cash on delivery).
+4. The order appears in Shopify admin, and you get a notification.
+5. The Shadowfax Shopify app picks up the order for delivery and sends tracking to the customer.
+
+Until Shopify is connected, the checkout button offers a WhatsApp order with the cart already typed in (+91 97524 90044).
+
+## Connecting Shopify (one-time)
+
+Open `index.html`, find `SHOPIFY SETTINGS` near the bottom, and fill in:
+
+```js
+const SHOP = {
+  domain: "your-store.myshopify.com",
+  variants: { rum: "…", brandy: "…", coco: "…", abc: "…" }
+};
+```
+
+Each variant ID is the number shown in Shopify admin → Products → the cake → the variant's URL (or append `.json` to the product's store URL).
+
+## Prices
+
+| Cake | MRP | Selling price |
+|---|---|---|
+| Feshii Plum Cake with Rum | ₹925 | ₹850 |
+| Feshii Plum Cake with Brandy | ₹960 | ₹875 |
+| Feshii Plum Cake with Coco | ₹950 | ₹860 |
+| Feshii ABC Cake | ₹720 | ₹650 |
+
+Prices appear in two places: the `P` list in `index.html` (what the website shows) and Shopify (what the customer pays). Keep both the same.
+
+## Security
+
+`netlify.toml` sets HTTPS-only (HSTS), a strict Content Security Policy, and anti-framing headers. The website never collects payment details; Shopify's checkout handles them.
