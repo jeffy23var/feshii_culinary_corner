@@ -8,7 +8,7 @@ The site is plain HTML, CSS and JavaScript in one file (`index.html`). There's n
 
 1. The customer adds cakes to the cart on feshiibakes.com.
 2. **Checkout securely** sends the cart to the Shopify checkout using a cart permalink (`https://STORE/cart/VARIANT:QTY,VARIANT:QTY`).
-3. The customer enters phone, name and address and pays on Shopify (UPI, cards, net banking, optional cash on delivery).
+3. The customer enters phone, name and address and pays on Shopify (UPI, cards, net banking and wallets through Razorpay; cash on delivery is turned off).
 4. The order appears in Shopify admin, and you get a notification.
 5. The Shadowfax Shopify app picks up the order for delivery and sends tracking to the customer.
 
