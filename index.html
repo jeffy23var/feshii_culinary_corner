@@ -46,7 +46,7 @@ h2{font-size:clamp(30px,4.4vw,46px)}
 .notice b{color:var(--red)}
 </style>
 <div class="lights" aria-hidden="true"><svg id="lights" preserveAspectRatio="none"></svg></div>
-<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Delivery charges extra (₹100)</p>
+<p class="notice" style="margin:0">Christmas orders are open · <b>please order 2–3 days ahead</b> · Delivery charges extra</p>
 
 <style>
 header{position:sticky;top:0;z-index:30;padding:10px 0}
@@ -245,9 +245,8 @@ footer nav{justify-content:center;display:flex;margin-top:10px}
   <div class="top"><h3 style="font-size:26px">Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">✕</button></div>
   <div class="items" id="items"></div>
   <div id="foot">
-    <div class="row2"><span>Cakes</span><span id="sub">₹0</span></div>
-    <div class="row2"><span>Delivery charges (extra)</span><span>₹100</span></div>
-    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <div class="total"><span>Subtotal</span><span id="total">₹0</span></div>
+    <p class="sample" style="margin:0">Delivery charges are extra and shown at checkout.</p>
     <button class="btn btn-red" id="checkout">Checkout securely</button>
     <a class="btn btn-glass" id="waCart" href="#">Or send this order on WhatsApp</a>
   </div>
@@ -269,7 +268,6 @@ const SHOP = {
   }
 };
 const WA = "919752490044";
-const DELIVERY = 100;
 
 const P = [
   {id:"rum", name:"Feshii Plum Cake with Rum", mrp:925, price:850, imgs:4, alt:"plum cake with rum",
@@ -303,9 +301,9 @@ $("#grid").innerHTML=P.map(p=>`
   <div class="dots">${Array.from({length:p.imgs},(_,i)=>`<span class="${i?"":"on"}"></span>`).join("")}</div>
   <h3>${esc(p.name)}</h3>
   <p class="d">${esc(p.d)}</p>
-  <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ ₹100 delivery</small></div>
+  <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ delivery charges extra</small></div>
   <div class="buy"><div class="qty"><button data-q="-1" aria-label="Less">−</button><output>1</output><button data-q="1" aria-label="More">+</button></div><button class="btn btn-red add">Add to cart</button></div>
-  <p class="note">${esc(p.note)} Delivery charges extra (₹100).</p>
+  <p class="note">${esc(p.note)}</p>
 </article>`).join("");
 
 document.querySelectorAll(".card").forEach(c=>{
@@ -325,7 +323,7 @@ const byId=id=>P.find(p=>p.id===id);
 const toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
 function add(id,q){cart[id]=(cart[id]||0)+q;save();render();toast(`${byId(id).name} added`)}
 function waText(){const lines=Object.entries(cart).map(([id,q])=>`• ${byId(id).name} × ${q} = ${inr(byId(id).price*q)}`);
-  const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nCakes: ${inr(sum())}\nDelivery: ${inr(DELIVERY)}\nTotal: ${inr(sum()+DELIVERY)}\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
+  const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nSubtotal: ${inr(sum())} (delivery charges extra)\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
   return `https://wa.me/${WA}?text=${encodeURIComponent(t)}`}
 const sum=()=>Object.entries(cart).reduce((s,[id,q])=>s+byId(id).price*q,0);
 function render(){
@@ -333,7 +331,7 @@ function render(){
   $("#count").textContent=e.reduce((s,[,q])=>s+q,0);
   $("#items").innerHTML=e.length?e.map(([id,q])=>{const p=byId(id);return`<div class="item"><img src="images/products/${id}-1.jpg" alt=""><div><b>${esc(p.name)}</b><small>${inr(p.price)} each</small></div><div class="qty"><button data-id="${id}" data-d="-1" aria-label="Less">−</button><output>${q}</output><button data-id="${id}" data-d="1" aria-label="More">+</button></div></div>`}).join(""):`<p class="empty">Your cart is empty.<br>Pick a Christmas cake to begin.</p>`;
   $("#foot").style.display=e.length?"":"none";
-  $("#sub").textContent=inr(sum());$("#total").textContent=inr(sum()+DELIVERY);
+  $("#total").textContent=inr(sum());
   document.querySelectorAll("#waHero,#waVisit,#waCart,#waModal").forEach(a=>a.href=waText());
 }
 $("#items").onclick=ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;cart[b.dataset.id]=Math.max(0,cart[b.dataset.id]+ +b.dataset.d);if(!cart[b.dataset.id])delete cart[b.dataset.id];save();render()};
