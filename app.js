@@ -52,21 +52,26 @@ document.querySelectorAll(".card").forEach(c=>{
   c.querySelectorAll(".arrows button").forEach(b=>b.onclick=()=>go(+b.dataset.dir));
   sl.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
   sl.addEventListener("scroll",()=>{const i=Math.round(sl.scrollLeft/sl.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===i))},{passive:true});
-  c.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{o.value=Math.max(1,Math.min(20,+o.value+ +b.dataset.q))});
+  c.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{o.value=Math.max(1,Math.min(MAXQ,+o.value+ +b.dataset.q))});
   c.querySelector(".add").onclick=()=>{add(c.dataset.id,+o.value);o.value=1};
 });
 
 /* cart */
-const MAXQ=20;
+const MAXQ=10; /* most cakes allowed in one order, all cakes together */
+const LIMIT_MSG=`Up to ${MAXQ} cakes per order. Message us on WhatsApp for bigger orders`;
 const byId=id=>P.find(p=>p.id===id);
-/* keep only cakes we still sell, with a whole-number quantity 1–20 (a saved cart may be from an older visit) */
-const clean=c=>Object.fromEntries(Object.entries(c&&typeof c==="object"?c:{})
-  .filter(([id,q])=>byId(id)&&Number.isInteger(q)&&q>0).map(([id,q])=>[id,Math.min(MAXQ,q)]));
+const count=c=>Object.values(c).reduce((s,q)=>s+q,0);
+/* keep only cakes we still sell, whole-number quantities, and at most MAXQ cakes in total (a saved cart may be from an older visit) */
+const clean=c=>{let left=MAXQ;return Object.fromEntries(Object.entries(c&&typeof c==="object"?c:{})
+  .filter(([id,q])=>byId(id)&&Number.isInteger(q)&&q>0)
+  .map(([id,q])=>{const k=Math.min(q,left);left-=k;return[id,k]}).filter(([,q])=>q>0))};
 let cart={};try{cart=clean(JSON.parse(localStorage.getItem("feshiiCart")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("feshiiCart",JSON.stringify(cart))}catch(e){}};
 const toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
-function add(id,q){const was=cart[id]||0;cart[id]=Math.min(MAXQ,was+q);save();render();
-  toast(was+q>MAXQ?`Up to ${MAXQ} per cake. Message us on WhatsApp for bigger orders`:`${byId(id).name} added`)}
+function add(id,q){const take=Math.min(q,MAXQ-count(cart));
+  if(take<=0){toast(LIMIT_MSG);return}
+  cart[id]=(cart[id]||0)+take;save();render();
+  toast(take<q?`Added ${take}. ${LIMIT_MSG}`:`${byId(id).name} added`)}
 function waText(){const lines=Object.entries(cart).map(([id,q])=>`• ${byId(id).name} × ${q} = ${inr(byId(id).price*q)}`);
   const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nSubtotal: ${inr(sum())} (delivery charges extra)\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
   return `https://wa.me/${WA}?text=${encodeURIComponent(t)}`}
@@ -79,7 +84,7 @@ function render(){
   $("#total").textContent=inr(sum());
   document.querySelectorAll("#waHero,#waVisit,#waCart,#waModal").forEach(a=>a.href=waText());
 }
-$("#items").onclick=ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;cart[b.dataset.id]=Math.max(0,Math.min(MAXQ,(cart[b.dataset.id]||0)+ +b.dataset.d));if(!cart[b.dataset.id])delete cart[b.dataset.id];save();render()};
+$("#items").onclick=ev=>{const b=ev.target.closest("button[data-id]");if(!b)return;const d=+b.dataset.d;if(d>0&&count(cart)>=MAXQ){toast(LIMIT_MSG);return}cart[b.dataset.id]=Math.max(0,(cart[b.dataset.id]||0)+d);if(!cart[b.dataset.id])delete cart[b.dataset.id];save();render()};
 const open=on=>{$("#drawer").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#drawer").setAttribute("aria-hidden",!on)};
 $("#openCart").onclick=()=>open(true);$("#closeCart").onclick=()=>open(false);
 $("#scrim").onclick=()=>{open(false);$("#modal").classList.remove("on")};
@@ -87,6 +92,7 @@ $("#mOk").onclick=()=>{$("#modal").classList.remove("on");$("#scrim").classList.
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){open(false);$("#modal").classList.remove("on")}});
 /* Checkout: Shopify cart permalink → Shopify's own secure checkout */
 $("#checkout").onclick=()=>{
+  if(count(cart)>MAXQ){toast(LIMIT_MSG);return}
   const e=Object.entries(cart);const ready=SHOP.domain&&e.every(([id])=>SHOP.variants[id]);
   if(ready){location.href=`https://${SHOP.domain}/cart/${e.map(([id,q])=>`${SHOP.variants[id]}:${q}`).join(",")}`}
   else{open(false);$("#modal").classList.add("on");$("#scrim").classList.add("on")}
