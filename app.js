@@ -10,18 +10,20 @@ const SHOP = {
 const WA = "919752490044";
 
 /* Each cake needs egg:true (contains egg -> non-veg mark) or egg:false (eggless -> veg mark).
-   The FSSAI mark on the photo and in the cart is drawn from this automatically. */
+   The FSSAI mark on the photo and in the cart is drawn from this automatically.
+   grams = weight of one cake for the price shown (shown on the card, in the cart and in WhatsApp orders). */
 const P = [
-  {id:"rum", name:"Feshii Plum Cake with Rum", mrp:925, price:850, imgs:4, alt:"plum cake with rum",
+  {id:"rum", grams:500, name:"Feshii Plum Cake with Rum", mrp:925, price:850, imgs:4, alt:"plum cake with rum",
    d:"Our classic Christmas plum cake with rum-soaked dried fruit, crowned with almond and pistachio slivers.", note:"Contains rum-soaked fruit.", egg:true},
-  {id:"brandy", name:"Feshii Plum Cake with Brandy", mrp:960, price:875, imgs:4, alt:"plum cake with brandy",
+  {id:"brandy", grams:500, name:"Feshii Plum Cake with Brandy", mrp:960, price:875, imgs:4, alt:"plum cake with brandy",
    d:"A rich, dark plum cake with brandy-soaked fruit, topped with whole roasted cashews.", note:"Contains brandy-soaked fruit.", egg:true},
-  {id:"coco", name:"Feshii Plum Cake with Coco", mrp:950, price:860, imgs:2, alt:"cocoa plum cake in a Christmas tin",
+  {id:"coco", grams:500, name:"Feshii Plum Cake with Coco", mrp:950, price:860, imgs:2, alt:"cocoa plum cake in a Christmas tin",
    d:"Deep cocoa plum cake studded with berries and cashews, packed in a Merry Christmas gift tin.", note:"Comes in a gift tin, ready to give.", egg:true},
-  {id:"abc", name:"Feshii ABC Cake", mrp:720, price:650, imgs:4, alt:"ABC cake",
+  {id:"abc", grams:500, name:"Feshii ABC Cake", mrp:720, price:650, imgs:4, alt:"ABC cake",
    d:"Soft, moist apple, beetroot and carrot cake, golden outside and dotted with fruit inside.", note:"A lighter tea-time cake for the family.", egg:true}
 ];
 const $=s=>document.querySelector(s);
+const wt=p=>p.grams?(p.grams>=1000?`${p.grams/1000} kg`:`${p.grams} g`):"";
 /* FSSAI food marks: veg = green square + dot, non-veg = brown square + triangle */
 const fssai=egg=>`<svg class="fssai" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1" y="1" width="18" height="18" rx="2" fill="#fff" stroke="${egg?"#7a3b12":"#178a3a"}" stroke-width="2"/>${egg?`<path d="M10 4.5 15.5 14.5h-11z" fill="#7a3b12"/>`:`<circle cx="10" cy="10" r="4.6" fill="#178a3a"/>`}</svg>`;
 const diet=p=>p.egg===true?{cls:"nv",mark:fssai(true),label:"Contains egg"}:p.egg===false?{cls:"v",mark:fssai(false),label:"Eggless"}:null;
@@ -47,7 +49,7 @@ $("#grid").innerHTML=P.map(p=>`
   <div class="dots">${Array.from({length:p.imgs},(_,i)=>`<span class="${i?"":"on"}"></span>`).join("")}</div>
   <h3>${esc(p.name)}</h3>
   <p class="d">${esc(p.d)}</p>
-  <div class="price"><b>${inr(p.price)}</b><s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ delivery charges extra</small></div>
+  <div class="price"><b>${inr(p.price)}</b>${wt(p)?`<span class="wt">/ ${wt(p)}</span>`:""}<s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ delivery charges extra</small></div>
   <div class="buy"><div class="qty"><button data-q="-1" aria-label="Less">−</button><output>1</output><button data-q="1" aria-label="More">+</button></div><button class="btn btn-red add">Add to cart</button></div>
   <p class="note">${esc(p.note)}</p>
 </article>`).join("");
@@ -78,14 +80,14 @@ function add(id,q){const take=Math.min(q,MAXQ-count(cart));
   if(take<=0){toast(LIMIT_MSG);return}
   cart[id]=(cart[id]||0)+take;save();render();
   toast(take<q?`Added ${take}. ${LIMIT_MSG}`:`${byId(id).name} added`)}
-function waText(){const lines=Object.entries(cart).map(([id,q])=>`• ${byId(id).name} × ${q} = ${inr(byId(id).price*q)}`);
+function waText(){const lines=Object.entries(cart).map(([id,q])=>`• ${byId(id).name}${wt(byId(id))?` (${wt(byId(id))})`:""} × ${q} = ${inr(byId(id).price*q)}`);
   const t=lines.length?`Hello Feshii! I'd like to order:\n${lines.join("\n")}\nSubtotal: ${inr(sum())} (delivery charges extra)\n\nMy delivery address:`:"Hello Feshii! I'd like to order a Christmas cake.";
   return `https://wa.me/${WA}?text=${encodeURIComponent(t)}`}
 const sum=()=>Object.entries(cart).reduce((s,[id,q])=>s+byId(id).price*q,0);
 function render(){
   const e=Object.entries(cart).filter(([id,q])=>byId(id)&&q>0);
   $("#count").textContent=e.reduce((s,[,q])=>s+q,0);
-  $("#items").innerHTML=e.length?e.map(([id,q])=>{const p=byId(id);return`<div class="item"><img src="images/products/${id}-1.jpg" alt=""><div><b>${diet(p)?`<span class="dm" title="${diet(p).label}" aria-label="${diet(p).label}" role="img">${diet(p).mark}</span>`:""}${esc(p.name)}</b><small>${inr(p.price)} each</small></div><div class="qty"><button data-id="${id}" data-d="-1" aria-label="Less">−</button><output>${q}</output><button data-id="${id}" data-d="1" aria-label="More">+</button></div></div>`}).join(""):`<p class="empty">Your cart is empty.<br>Pick a Christmas cake to begin.</p>`;
+  $("#items").innerHTML=e.length?e.map(([id,q])=>{const p=byId(id);return`<div class="item"><img src="images/products/${id}-1.jpg" alt=""><div><b>${diet(p)?`<span class="dm" title="${diet(p).label}" aria-label="${diet(p).label}" role="img">${diet(p).mark}</span>`:""}${esc(p.name)}</b><small>${inr(p.price)} each${wt(p)?` · ${wt(p)}`:""}</small></div><div class="qty"><button data-id="${id}" data-d="-1" aria-label="Less">−</button><output>${q}</output><button data-id="${id}" data-d="1" aria-label="More">+</button></div></div>`}).join(""):`<p class="empty">Your cart is empty.<br>Pick a Christmas cake to begin.</p>`;
   $("#foot").style.display=e.length?"":"none";
   $("#total").textContent=inr(sum());
   document.querySelectorAll("#waHero,#waVisit,#waCart,#waModal").forEach(a=>a.href=waText());
