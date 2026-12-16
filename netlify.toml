@@ -1,4 +1,6 @@
 [build]
+  # build.py turns products.json into the cake cards, cake pages, sitemap and robots.txt
+  command = "python3 build.py"
   publish = "."
 
 [[headers]]
