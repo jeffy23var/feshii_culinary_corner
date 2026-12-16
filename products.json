@@ -1,0 +1,42 @@
+{
+  "_help": "The one list of cakes. Run `python3 build.py` after any change (Netlify runs it on every deploy). slug = the cake's web address and must match its Shopify product handle. egg: true = contains egg (non-veg mark), false = eggless (veg mark). grams = weight sold at this price. imgs = number of photos named images/products/<id>-1.jpg, -2.jpg, ...",
+  "shop": {
+    "name": "Feshii Culinary Corner",
+    "site": "https://feshiibakes.com",
+    "shopify": "kebkyd-td.myshopify.com",
+    "whatsapp": "919752490044",
+    "phone": "+91 97524 90044",
+    "email": "feshiibaker@gmail.com",
+    "street": "Kalpakriti Parisar, Ashish Nagar West",
+    "locality": "Risali",
+    "district": "Durg",
+    "region": "Chhattisgarh",
+    "postcode": "490006"
+  },
+  "cakes": [
+    {"id": "rum", "slug": "plum-cake-with-rum", "variant": "68322604581094",
+     "name": "Feshii Plum Cake with Rum", "short": "Plum Cake with Rum",
+     "grams": 500, "mrp": 925, "price": 850, "imgs": 4, "egg": true,
+     "alt": "plum cake with rum",
+     "d": "Our classic Christmas plum cake with rum-soaked dried fruit, crowned with almond and pistachio slivers.",
+     "note": "Contains rum-soaked fruit."},
+    {"id": "brandy", "slug": "plum-cake-with-brandy", "variant": "68322604646630",
+     "name": "Feshii Plum Cake with Brandy", "short": "Plum Cake with Brandy",
+     "grams": 500, "mrp": 960, "price": 875, "imgs": 4, "egg": true,
+     "alt": "plum cake with brandy",
+     "d": "A rich, dark plum cake with brandy-soaked fruit, topped with whole roasted cashews.",
+     "note": "Contains brandy-soaked fruit."},
+    {"id": "coco", "slug": "plum-cake-with-coco", "variant": "68322605007078",
+     "name": "Feshii Plum Cake with Coco", "short": "Cocoa Plum Cake",
+     "grams": 500, "mrp": 950, "price": 860, "imgs": 2, "egg": true,
+     "alt": "cocoa plum cake in a Christmas tin",
+     "d": "Deep cocoa plum cake studded with berries and cashews, packed in a Merry Christmas gift tin.",
+     "note": "Comes in a gift tin, ready to give."},
+    {"id": "abc", "slug": "abc-cake", "variant": "68322605039846",
+     "name": "Feshii ABC Cake", "short": "ABC Cake (Apple, Beetroot, Carrot)",
+     "grams": 500, "mrp": 720, "price": 650, "imgs": 4, "egg": true,
+     "alt": "ABC cake",
+     "d": "Soft, moist apple, beetroot and carrot cake, golden outside and dotted with fruit inside.",
+     "note": "A lighter tea-time cake for the family."}
+  ]
+}

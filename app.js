@@ -1,27 +1,11 @@
 /* Feshii Christmas shop: cart, checkout and decorations */
 {
-/* ---------- SHOPIFY SETTINGS: fill these in after creating products in Shopify ---------- */
-const SHOP = {
-  domain: "kebkyd-td.myshopify.com",
-  variants: {            // Shopify variant ID for each cake
-    rum: "68322604581094", brandy: "68322604646630", coco: "68322605007078", abc: "68322605039846"
-  }
-};
-const WA = "919752490044";
-
-/* Each cake needs egg:true (contains egg -> non-veg mark) or egg:false (eggless -> veg mark).
-   The FSSAI mark on the photo and in the cart is drawn from this automatically.
-   grams = weight of one cake for the price shown (shown on the card, in the cart and in WhatsApp orders). */
-const P = [
-  {id:"rum", grams:500, name:"Feshii Plum Cake with Rum", mrp:925, price:850, imgs:4, alt:"plum cake with rum",
-   d:"Our classic Christmas plum cake with rum-soaked dried fruit, crowned with almond and pistachio slivers.", note:"Contains rum-soaked fruit.", egg:true},
-  {id:"brandy", grams:500, name:"Feshii Plum Cake with Brandy", mrp:960, price:875, imgs:4, alt:"plum cake with brandy",
-   d:"A rich, dark plum cake with brandy-soaked fruit, topped with whole roasted cashews.", note:"Contains brandy-soaked fruit.", egg:true},
-  {id:"coco", grams:500, name:"Feshii Plum Cake with Coco", mrp:950, price:860, imgs:2, alt:"cocoa plum cake in a Christmas tin",
-   d:"Deep cocoa plum cake studded with berries and cashews, packed in a Merry Christmas gift tin.", note:"Comes in a gift tin, ready to give.", egg:true},
-  {id:"abc", grams:500, name:"Feshii ABC Cake", mrp:720, price:650, imgs:4, alt:"ABC cake",
-   d:"Soft, moist apple, beetroot and carrot cake, golden outside and dotted with fruit inside.", note:"A lighter tea-time cake for the family.", egg:true}
-];
+/* Cakes, prices and Shopify IDs come from products.json; build.py copies them into the page as #product-data.
+   To add or change a cake, edit products.json and run `python3 build.py` (Netlify does this on deploy). */
+const DATA=JSON.parse(document.getElementById("product-data").textContent);
+const SHOP={domain:DATA.shopify,variants:Object.fromEntries(DATA.cakes.map(c=>[c.id,c.variant]))};
+const WA=DATA.whatsapp;
+const P=DATA.cakes;
 const $=s=>document.querySelector(s);
 const wt=p=>p.grams?(p.grams>=1000?`${p.grams/1000} kg`:`${p.grams} g`):"";
 /* FSSAI food marks: veg = green square + dot, non-veg = brown square + triangle */
@@ -38,22 +22,7 @@ const drawLights=()=>{const W=L.clientWidth||1200,n=Math.max(8,Math.round(W/46))
   L.setAttribute("viewBox",`0 0 ${W} 34`);L.innerHTML=s};
 const lro=new ResizeObserver(drawLights);lro.observe(L);
 
-/* products */
-$("#grid").innerHTML=P.map(p=>`
-<article class="card glass" data-id="${p.id}">
-  <div class="gal">
-    <span class="tag">Save ${inr(p.mrp-p.price)}</span>${diet(p)?`<span class="diet ${diet(p).cls}">${diet(p).mark}<span>${diet(p).label}</span></span>`:""}
-    <div class="slides" tabindex="0" aria-label="${esc(p.name)} photos">${Array.from({length:p.imgs},(_,i)=>`<img src="images/products/${p.id}-${i+1}.jpg" alt="${esc(p.alt)}, photo ${i+1}" loading="lazy">`).join("")}</div>
-    <div class="arrows"><button data-dir="-1" aria-label="Previous photo">‹</button><button data-dir="1" aria-label="Next photo">›</button></div>
-  </div>
-  <div class="dots">${Array.from({length:p.imgs},(_,i)=>`<span class="${i?"":"on"}"></span>`).join("")}</div>
-  <h3>${esc(p.name)}</h3>
-  <p class="d">${esc(p.d)}</p>
-  <div class="price"><b>${inr(p.price)}</b>${wt(p)?`<span class="wt">/ ${wt(p)}</span>`:""}<s>MRP ${inr(p.mrp)}</s><em>${Math.round((1-p.price/p.mrp)*100)}% off</em><small class="dx">+ delivery charges extra</small></div>
-  <div class="buy"><div class="qty"><button data-q="-1" aria-label="Less">−</button><output>1</output><button data-q="1" aria-label="More">+</button></div><button class="btn btn-red add">Add to cart</button></div>
-  <p class="note">${esc(p.note)}</p>
-</article>`).join("");
-
+/* products: the cards are plain HTML from build.py; this wires up photos, quantity and Add to cart */
 document.querySelectorAll(".card").forEach(c=>{
   const sl=c.querySelector(".slides"),dots=[...c.querySelectorAll(".dots span")],o=c.querySelector("output");
   const go=d=>{const i=Math.round(sl.scrollLeft/sl.clientWidth)+d;sl.scrollTo({left:Math.max(0,Math.min(dots.length-1,i))*sl.clientWidth,behavior:"smooth"})};
@@ -111,6 +80,8 @@ const tick=`<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="
 $("#safeList").innerHTML=["Only name, phone number and delivery address are asked for","Payments by UPI, cards and net banking through Shopify's PCI-DSS certified checkout","HTTPS padlock on every page, with no passwords or accounts needed to order","Your phone number is shared only with our delivery partner, for your delivery"].map(t=>`<li>${tick}<span>${t}</span></li>`).join("");
 
 render();
+{const q=new URLSearchParams(location.search).get("add");
+ if(q&&byId(q)){add(q,1);open(true);history.replaceState(null,"",location.pathname+location.hash)}}
 
 /* gentle snowfall */
 const cv=$("#snow"),cx=cv.getContext("2d");let fl=[];
